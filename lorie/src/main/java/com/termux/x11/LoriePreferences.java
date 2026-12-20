@@ -20,6 +20,7 @@ import android.content.res.TypedArray;
 import android.database.ContentObserver;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.BadParcelableException;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -140,6 +141,15 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
 
         getContentResolver().registerContentObserver(ENABLED_ACCESSIBILITY_SERVICES, true, accessibilityObserver);
         getContentResolver().registerContentObserver(ACCESSIBILITY_ENABLED, true, accessibilityObserver);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        try {
+            super.onRestoreInstanceState(savedInstanceState);
+        } catch (BadParcelableException e) {
+            Log.w("LoriePreferences", "Skipped restoring unreadable view state", e);
+        }
     }
 
     @SuppressLint("WrongConstant")
