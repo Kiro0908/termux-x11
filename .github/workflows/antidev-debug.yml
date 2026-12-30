@@ -1,0 +1,46 @@
+name: AntiGem Termux X11 ai.antidev.x11 Debug
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-antidev-x11:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+          accept-android-sdk-licenses: false
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
+
+      - name: Build ai.antidev.x11 debug APK
+        run: ./gradlew :lorie-app:assembleStandaloneDebug
+
+      - name: Verify APK metadata
+        run: |
+          test -f lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk | grep -Fx ai.antidev.x11
+
+      - name: Upload X11 companion APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntiGem-Termux-X11-ai-antidev-x11-debug
+          path: lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk
+          if-no-files-found: error
