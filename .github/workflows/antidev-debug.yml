@@ -46,6 +46,8 @@ jobs:
       - name: Verify Debug companion package
         shell: bash
         run: |
+          find shell-loader/build -type f -name '*.deb' -print
+          find shell-loader/build/outputs/companion -maxdepth 1 -type f -print 2>/dev/null || true
           deb=$(find shell-loader/build/outputs/companion -maxdepth 1 -name 'antigem-termux-x11-antidev-debug-*-all.deb' -print -quit)
           test -n "$deb"
           dpkg-deb -f "$deb" Package Architecture | grep -Fx antigem-termux-x11-antidev-debug
