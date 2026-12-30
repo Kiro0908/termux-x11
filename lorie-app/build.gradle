@@ -107,8 +107,10 @@ androidComponents {
     }
 }
 
-tasks.matching { it.name == 'assembleDebug' }.configureEach { dependsOn ':shell-loader:buildCompanionPackage' }
-tasks.matching { it.name == 'assembleStandaloneDebug' }.configureEach { dependsOn ':shell-loader:buildCompanionPackage' }
+afterEvaluate {
+    tasks.named('assembleDebug') { dependsOn ':shell-loader:buildCompanionPackage' }
+    tasks.named('assembleStandaloneDebug') { dependsOn ':shell-loader:buildCompanionPackage' }
+}
 
 dependencies {
     implementation project(':lorie')
