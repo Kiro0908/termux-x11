@@ -23,7 +23,7 @@ if (!gradle.startParameter.taskNames.isEmpty())
 
 configurations.configureEach { exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib" }
 
-def antiGemDebugVariant = gradle.startParameter.taskNames.any {
+def antiGemDebugVariant = project.findProperty('antidevDebug') == 'true' || gradle.startParameter.taskNames.any {
     def task = it.toLowerCase()
     task.contains('standalonedebug') || task.contains('buildcompanionpackage')
 }

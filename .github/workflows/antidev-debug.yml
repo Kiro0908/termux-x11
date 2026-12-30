@@ -36,7 +36,7 @@ jobs:
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 
       - name: Build ai.antidev.x11 debug APK
-        run: ./gradlew :lorie-app:assembleStandaloneDebug
+        run: ./gradlew -PantidevDebug=true :lorie-app:assembleStandaloneDebug
 
       - name: Verify APK metadata
         run: |

@@ -21,7 +21,7 @@ import java.security.MessageDigest
 
 // AntiGem: own package name, so `pkg upgrade` never swaps in x11-repo's termux-x11-nightly,
 // whose loader only accepts the official Termux:X11 signature.
-def antiGemDebugVariant = targetApplicationId == 'ai.antidev.x11'
+def antiGemDebugVariant = project.findProperty('antidevDebug') == 'true' || targetApplicationId == 'ai.antidev.x11'
 def pkgName = antiGemDebugVariant ? 'antigem-termux-x11-antidev-debug' : 'antigem-termux-x11'
 def pkgVersion = (file("$rootDir/lorie/version.gradle").text =~ /version = "([^"]+)"/)[0][1] + '-0'
 def pkgDescription = 'Companion package for termux-x11 app'
