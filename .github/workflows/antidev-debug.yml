@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-antidev-x11:
@@ -42,6 +42,40 @@ jobs:
         run: |
           test -f lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk | grep -Fx ai.antidev.x11
+
+      - name: Verify Debug companion package
+        shell: bash
+        run: |
+          deb=$(find shell-loader/build/outputs/companion -maxdepth 1 -name 'antigem-termux-x11-antidev-debug-*-all.deb' -print -quit)
+          test -n "$deb"
+          dpkg-deb -f "$deb" Package Architecture | grep -Fx antigem-termux-x11-antidev-debug
+          dpkg-deb -c "$deb" | grep -F './data/data/ai.antidev/files/usr/'
+          dpkg-deb -e "$deb" /tmp/deb-control
+          test -f /tmp/deb-control/postinst
+          sha256sum "$deb" | tee companion-deb.sha256
+
+      - name: Upload Debug companion package
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntiGem-Termux-X11-antidev-debug-deb
+          path: |
+            shell-loader/build/outputs/companion/antigem-termux-x11-antidev-debug-*-all.deb
+            companion-deb.sha256
+          if-no-files-found: error
+
+      - name: Publish public Debug prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          deb=$(find shell-loader/build/outputs/companion -maxdepth 1 -name 'antigem-termux-x11-antidev-debug-*-all.deb' -print -quit)
+          sha=$(cut -d' ' -f1 companion-deb.sha256)
+          gh release create antidev-debug-beta9 "$deb" \
+            --repo "${{ github.repository }}" \
+            --prerelease \
+            --title "AntiGem Beta 9 Termux:X11 Debug companion" \
+            --notes "Debug companion package for ai.antidev / ai.antidev.x11.\n\nPackage: antigem-termux-x11-antidev-debug\nPrefix: /data/data/ai.antidev/files/usr\nCommit: $GITHUB_SHA\nSHA-256: $sha" \
+            || gh release upload antidev-debug-beta9 "$deb" --repo "${{ github.repository }}" --clobber
 
       - name: Upload X11 companion APK
         uses: actions/upload-artifact@v4
