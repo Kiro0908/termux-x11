@@ -51,7 +51,7 @@ jobs:
           deb=$(find shell-loader/build/outputs/companion -maxdepth 1 -name 'antigem-termux-x11-antidev-debug-*-all.deb' -print -quit)
           test -n "$deb"
           dpkg-deb -f "$deb" Package Architecture | grep -Fx antigem-termux-x11-antidev-debug
-          dpkg-deb -c "$deb" | grep -F './data/data/ai.antidev/files/usr/'
+          dpkg-deb -c "$deb" | grep -F 'data/data/ai.antidev/files/usr/'
           dpkg-deb -e "$deb" /tmp/deb-control
           test -f /tmp/deb-control/postinst
           sha256sum "$deb" | tee companion-deb.sha256
