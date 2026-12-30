@@ -12,6 +12,11 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Verify native submodules
+        run: test -f lorie/src/main/cpp/xorgproto/include/X11/Xpoll.h.in
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
