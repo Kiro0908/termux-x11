@@ -23,15 +23,16 @@ if (!gradle.startParameter.taskNames.isEmpty())
 
 configurations.configureEach { exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib" }
 
-// AntiGem: the loader only starts an APK signed with AntiGem's release certificate.
-def signingConfig = project(':lorie-app').android.signingConfigs.antigem
+def antiGemDebugVariant = gradle.startParameter.taskNames.any { it.toLowerCase().contains('standalonedebug') }
+// Debug companion uses the normal debug certificate; release keeps the AntiGem certificate.
+def signingConfig = antiGemDebugVariant ? project(':lorie-app').android.signingConfigs.debug : project(':lorie-app').android.signingConfigs.antigem
 def keyStore = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType())
 keyStore.load(new FileInputStream(signingConfig.storeFile), signingConfig.keyPassword.toCharArray())
 
 // AntiGem: the loader starts AntiGem's Termux:X11 (lorie-app's applicationId, ai.antigem.x11), and the companion
 // package's scripts live in AntiGem's Linux system (/data/data/ai.antigem/files/usr). The Java names stay com.termux.x11.*
-ext.targetApplicationId = project(':lorie-app').android.defaultConfig.applicationId
-ext.embeddedApplicationId = "ai.antigem"
+ext.targetApplicationId = antiGemDebugVariant ? "ai.antidev.x11" : project(':lorie-app').android.defaultConfig.applicationId
+ext.embeddedApplicationId = antiGemDebugVariant ? "ai.antidev" : "ai.antigem"
 
 android.defaultConfig.buildConfigField "String", "APPLICATION_ID", "\"$targetApplicationId\""
 android.defaultConfig.buildConfigField "String", "EMBEDDED_APPLICATION_ID", "\"$embeddedApplicationId\""

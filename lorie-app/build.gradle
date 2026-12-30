@@ -68,6 +68,8 @@ android {
     compileOptions.sourceCompatibility JavaVersion.VERSION_1_9
     compileOptions.targetCompatibility JavaVersion.VERSION_1_9
     buildTypes.debug {
+        // Debug builds use the standard Android debug key. Release/sharedUid keeps
+        // the AntiGem release certificate below.
         signingConfig signingConfigs.debug
         manifestPlaceholders.put('antigemApp', 'ai.antidev')
         minifyEnabled true
@@ -84,9 +86,14 @@ android {
     }
 }
 
+def antiGemDebugVariant = gradle.startParameter.taskNames.any { it.toLowerCase().contains('standalonedebug') }
+
 // Release links and instructions point at this name, it does not follow the module.
 androidComponents {
     onVariants(selector().all()) { variant ->
+        if (antiGemDebugVariant && variant.buildType == 'debug') {
+            variant.applicationId.set('ai.antidev.x11')
+        }
         def name = variant.flavorName == 'standalone' ? variant.buildType : "${variant.flavorName}-${variant.buildType}"
         variant.outputs.each { output ->
             output.outputFileName.set("termux-x11-universal-${name}.apk")
@@ -101,6 +108,7 @@ androidComponents {
 }
 
 tasks.matching { it.name == 'assembleDebug' }.configureEach { dependsOn ':shell-loader:buildCompanionPackage' }
+tasks.matching { it.name == 'assembleStandaloneDebug' }.configureEach { dependsOn ':shell-loader:buildCompanionPackage' }
 
 dependencies {
     implementation project(':lorie')
