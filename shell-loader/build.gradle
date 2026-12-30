@@ -23,7 +23,10 @@ if (!gradle.startParameter.taskNames.isEmpty())
 
 configurations.configureEach { exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib" }
 
-def antiGemDebugVariant = gradle.startParameter.taskNames.any { it.toLowerCase().contains('standalonedebug') }
+def antiGemDebugVariant = gradle.startParameter.taskNames.any {
+    def task = it.toLowerCase()
+    task.contains('standalonedebug') || task.contains('buildcompanionpackage')
+}
 // Debug companion uses the normal debug certificate; release keeps the AntiGem certificate.
 def signingConfig = antiGemDebugVariant ? project(':lorie-app').android.signingConfigs.debug : project(':lorie-app').android.signingConfigs.antigem
 def keyStore = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType())
